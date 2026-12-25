@@ -39,12 +39,18 @@ const app = spawn(exe, [], {
 
 try {
   let page;
-  for (let i = 0; i < 60 && !page; i++) {
+  for (let i = 0; i < 100 && !page && app.exitCode === null; i++) {
     await wait(500);
     const tabs = await fetch('http://127.0.0.1:9333/json').then((r) => r.json()).catch(() => []);
     page = tabs.find((t) => t.url.includes('127.0.0.1:47411'));
   }
-  if (!page) throw new Error('the window never loaded the app');
+  if (!page) {
+    const probe = (url) => fetch(url).then(async (r) => `${r.status} ${(await r.text()).slice(0, 300)}`).catch((e) => `${e.cause?.code ?? e}`);
+    console.log('exit code:', app.exitCode);
+    console.log('app server:', await probe('http://127.0.0.1:47411/'));
+    console.log('debugger:', await probe('http://127.0.0.1:9333/json'));
+    throw new Error('the window never loaded the app');
+  }
 
   const socket = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((ok, no) => Object.assign(socket, { onopen: ok, onerror: no }));

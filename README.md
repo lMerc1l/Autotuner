@@ -24,4 +24,4 @@ The app is plain HTML, CSS and JavaScript in `web/`, with no build step. `deskto
     npm test       # pitch accuracy on simulated strings
     GOOS=windows GOARCH=amd64 go build -ldflags "-s -w -H windowsgui" -o Autotuner.exe ./desktop
 
-Pushing to `main` publishes `web/` to GitHub Pages. The program's icon and version live in `desktop/winres`; after changing them run `go-winres make --arch amd64` in `desktop/`.
+Pushing to the default branch publishes `web/` to GitHub Pages. The program's icon and version live in `desktop/winres`; after changing them run `go-winres make --arch amd64` in `desktop/`.
