@@ -68,7 +68,7 @@ try {
   let text = '';
   for (let i = 0; i < 40 && !text.includes('Too low'); i++) {
     await wait(500);
-    text = await page$(`document.getElementById('stage').innerText`);
+    text = await page$(`document.getElementById('stage')?.innerText ?? ''`);
     if (text.includes('Click anywhere')) {
       console.log('Needed a click to start');
       for (const type of ['mousePressed', 'mouseReleased']) await call('Input.dispatchMouseEvent', { type, x: 300, y: 300, button: 'left', clickCount: 1 });
