@@ -334,6 +334,14 @@ function showStrum(results) {
 
 async function start(deviceId = settings.mic) {
   $('start').disabled = true;
+  // Opened without a click, the browser may keep the audio paused until there is one.
+  const nudge = setTimeout(() => {
+    if (audio.ctx?.state !== 'suspended' || !audio.stream) return;
+    $('welcome-title').textContent = 'Click anywhere to start tuning';
+    $('welcome-text').textContent = 'Your microphone is ready.';
+    $('start').hidden = true;
+    addEventListener('pointerdown', () => audio.wake(), { once: true });
+  }, 1500);
   try {
     await audio.open(deviceId);
     listening = true;
@@ -346,6 +354,8 @@ async function start(deviceId = settings.mic) {
   } catch (err) {
     showProblem(err);
   } finally {
+    clearTimeout(nudge);
+    $('start').hidden = false;
     $('start').disabled = false;
   }
 }

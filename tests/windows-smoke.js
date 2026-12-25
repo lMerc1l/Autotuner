@@ -1,6 +1,6 @@
 // Runs the real Autotuner.exe on Windows, plays a slightly flat C into a pretend
 // microphone, and checks what the window says. Usage: node windows-smoke.js <exe> <outdir>
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
@@ -28,14 +28,11 @@ samples.forEach((v, i) => wav.writeInt16LE(Math.round(Math.max(-1, Math.min(1, v
 const wavPath = join(out, 'flat-c.wav');
 writeFileSync(wavPath, wav);
 
-const app = spawn(exe, [], {
-  stdio: 'inherit',
-  env: {
-    ...process.env,
-    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:
-      `--remote-debugging-port=9333 --use-fake-device-for-media-stream --use-file-for-fake-audio-capture=${wavPath}`,
-  },
-});
+// Test machines run as administrator, where WebView2 only takes extra options from policy.
+execFileSync('reg', ['add', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments', '/v', 'Autotuner.exe', '/t', 'REG_SZ', '/f', '/d',
+  `--remote-debugging-port=9333 --use-fake-device-for-media-stream --use-file-for-fake-audio-capture=${wavPath}`]);
+
+const app = spawn(exe, [], { stdio: 'inherit' });
 
 try {
   let page;
@@ -72,6 +69,10 @@ try {
   for (let i = 0; i < 40 && !text.includes('Too low'); i++) {
     await wait(500);
     text = await page$(`document.getElementById('stage').innerText`);
+    if (text.includes('Click anywhere')) {
+      console.log('Needed a click to start');
+      for (const type of ['mousePressed', 'mouseReleased']) await call('Input.dispatchMouseEvent', { type, x: 300, y: 300, button: 'left', clickCount: 1 });
+    }
   }
   console.log(text);
   console.log('Microphones:', await page$(`[...document.getElementById('mic').options].map((o) => o.text).join(', ')`));
