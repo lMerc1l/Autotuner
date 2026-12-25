@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Autotuner</title>
+  <meta name="description" content="Tune your ukulele, guitar or electric guitar with your microphone.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10303a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Autotuner">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="app" id="app" data-state="idle">
+    <header>
+      <div class="segments" id="instruments" role="group" aria-label="Instrument"></div>
+      <label class="picker">
+        <span>Tuning</span>
+        <select id="tuning"></select>
+      </label>
+    </header>
+
+    <main class="stage" id="stage">
+      <div class="modes" id="modes" role="group" aria-label="How to listen">
+        <button data-mode="string">One string</button>
+        <button data-mode="strum">Strum all</button>
+      </div>
+
+      <section class="welcome" id="welcome">
+        <h1 id="welcome-title">Pluck a string, turn the peg, play.</h1>
+        <p id="welcome-text">Autotuner listens through your microphone. The sound stays on this device.</p>
+        <button class="primary" id="start">Turn on microphone</button>
+      </section>
+
+      <section class="single" id="single" hidden>
+        <div class="readout">
+          <div class="note" id="note"></div>
+          <div class="advice" role="status">
+            <strong id="advice"></strong>
+            <span id="detail"></span>
+          </div>
+        </div>
+        <div class="lane">
+          <canvas id="trail" aria-hidden="true"></canvas>
+          <span class="end low">Low</span>
+          <span class="end high">High</span>
+        </div>
+      </section>
+
+      <section class="strum" id="strum" hidden>
+        <p class="strum-advice" id="strum-advice" role="status"></p>
+        <div class="rows" id="rows"></div>
+      </section>
+    </main>
+
+    <aside class="pegs" id="pegs">
+      <div class="headstock">
+        <div id="drawing"></div>
+        <div id="buttons" role="group" aria-label="Strings"></div>
+      </div>
+      <div class="string-actions">
+        <button id="auto" aria-pressed="true">Auto-detect</button>
+        <button id="hear">Hear note</button>
+      </div>
+    </aside>
+
+    <footer>
+      <label class="picker mic">
+        <span>Microphone</span>
+        <select id="mic" disabled><option>Not on yet</option></select>
+        <i class="level" aria-hidden="true"><b id="level"></b></i>
+      </label>
+      <div class="pitch" role="group" aria-label="Reference pitch">
+        <button id="a4-down" aria-label="Lower reference pitch">−</button>
+        <output id="a4"></output>
+        <button id="a4-up" aria-label="Raise reference pitch">+</button>
+      </div>
+    </footer>
+
+    <div class="install" id="install" hidden>
+      <p>Keep Autotuner on your iPhone: tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>
+      <button id="install-close">Got it</button>
+    </div>
+  </div>
+</body>
+</html>

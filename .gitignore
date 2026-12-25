@@ -1,0 +1,3 @@
+*.exe
+smoke/
+node_modules/

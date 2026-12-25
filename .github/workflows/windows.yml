@@ -1,0 +1,47 @@
+name: Windows app
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    # A push to a pull request's own branch already ran this
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm test
+        shell: bash
+      - run: go build -trimpath -ldflags "-s -w -H windowsgui" -o Autotuner.exe ./desktop
+        shell: bash
+      - name: Run the real .exe against a pretend microphone
+        shell: pwsh
+        run: |
+          $env:HOLD = 6000
+          $test = Start-Process node -ArgumentList "tests/windows-smoke.js Autotuner.exe smoke" -NoNewWindow -PassThru
+          $null = $test.Handle
+          while (-not (Test-Path smoke/page.png) -and -not $test.HasExited) { Start-Sleep -Milliseconds 300 }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("$pwd/smoke/screen.png")
+          $test.WaitForExit()
+          exit $test.ExitCode
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Autotuner
+          path: Autotuner.exe
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: smoke
+          path: smoke/*.png
