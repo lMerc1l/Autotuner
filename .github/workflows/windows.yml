@@ -4,7 +4,7 @@ on:
   pull_request:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write # to put the tested .exe on the Releases page
 jobs:
   build:
     # A push to a pull request's own branch already ran this
@@ -44,6 +44,15 @@ jobs:
           Write-Output "SCREEN:$([Convert]::ToBase64String($jpeg.ToArray()))"
           $test.WaitForExit()
           exit $test.ExitCode
+      - name: Put the tested .exe on the Releases page
+        if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view v1.0.0 > /dev/null 2>&1 ||
+            gh release create v1.0.0 --target "$GITHUB_SHA" --title "Autotuner for Windows" --notes "Download Autotuner.exe and open it. Nothing to install."
+          gh release upload v1.0.0 Autotuner.exe --clobber
       - uses: actions/upload-artifact@v7
         with:
           name: Autotuner

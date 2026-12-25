@@ -12,7 +12,7 @@ Open <https://lmerc1l.github.io/Autotuner/> in Safari, tap Share, then Add to Ho
 
 ## Windows
 
-`Autotuner.exe` needs no installation. Windows may warn that the publisher is unknown, because the file isn't signed: choose More info, then Run anyway.
+[Download Autotuner.exe](https://github.com/lMerc1l/Autotuner/releases/latest/download/Autotuner.exe) and open it. It needs no installation. Windows may warn that the publisher is unknown, because the file isn't signed: choose More info, then Run anyway.
 
 Keyboard: `1` to `7` pick a string, `A` or `Esc` goes back to auto-detect, `H` plays the note.
 
