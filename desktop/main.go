@@ -249,7 +249,9 @@ func main() {
 
 	view = edge.NewChromium()
 	view.DataPath = filepath.Join(os.Getenv("LOCALAPPDATA"), title)
-	view.SetPermission(edge.CoreWebView2PermissionKindMicrophone, edge.CoreWebView2PermissionStateAllow)
+	// Allows the microphone. The library's per-kind SetPermission never matches (it misreads
+	// the kind), and this window only ever shows our own page, which asks for nothing else.
+	view.SetGlobalPermission(edge.CoreWebView2PermissionStateAllow)
 	if !view.Embed(hwnd) {
 		fail("Autotuner could not open its window. Restart your PC and try again.")
 	}
